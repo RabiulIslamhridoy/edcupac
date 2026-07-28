@@ -242,7 +242,14 @@ async function loadData(){
         set("bookno", (d.connection).slice(-4));
         set("organization", d.organization);
         set("connection", (d.connection).slice(-4));
-        set("latlong", `${Number(d.latitude || "").toFixed(6)}    ${Number(d.longitude || "").toFixed(6)}`);
+        if (d.latitude && d.longitude && String(d.latitude).trim() !== "" && String(d.longitude).trim() !== "") {
+            set(
+                "latlong",
+                `${Number(d.latitude).toFixed(6)}    ${Number(d.longitude).toFixed(6)}`
+            );
+        } else {
+            set("latlong", ""); // Leaves space blank if lat/long are missing
+        }
         set("union", d.union);
         set("emis", d.emis);
         set("upazila", d.upazila);
