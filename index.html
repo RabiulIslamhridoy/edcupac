@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>UPAC</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f2f2f2;
+    padding:20px;
+    text-align:center;
+}
+
+.control{
+    margin-bottom:20px;
+}
+
+input{
+    padding:10px;
+    width:250px;
+    font-size:14px;
+}
+
+button{
+    padding:10px 20px;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.container{
+    width:900px;
+    margin:auto;
+    position:relative;
+}
+
+.container img{
+    width:100%;
+    display:block;
+}
+
+.text{
+    position:absolute;
+    font-size:13px;
+    color:#000;
+    font-weight:500;
+    white-space:nowrap;
+}
+
+/* ===========================
+   FIRST PART ONLY
+=========================== */
+
+#bookno{
+    top:30.5%;
+    left:23.7%;
+    text-align:left;
+    white-space:normal;
+}
+
+/* Organization */
+#organization{
+    top:34.5%;
+    left:50.7%;
+    width:340px;
+    font-size:11px;
+    text-align:left;
+    white-space:normal;
+}
+
+/* Connection ID */
+#connection{
+    top:37.8%;
+    left:32.8%;
+}
+
+/* Lat Long */
+#latlong{
+    top:37.9%;
+    left:58.5%;
+}
+
+/* Union */
+#union{
+    font-size:11px;
+    top:40.2%;
+    left:28%;
+}
+
+/* EMIS */
+#emis{
+    top:40.3%;
+    left:74.5%;
+}
+
+#upazila{
+    font-size:11px;
+    top:42.7%;
+    left:28%;
+}
+
+/* ===========================
+   LOADING SCREEN STYLES
+=========================== */
+#loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease-in-out;
+}
+
+#loader-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.spinner {
+    width: 45px;
+    height: 45px;
+    border: 5px solid #ccc;
+    border-top-color: #007bff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.loading-text {
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #333;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media print{
+    .control, #loader-overlay {
+        display: none !important;
+    }
+
+    body{
+        background:#fff;
+        margin:0;
+        padding:0;
+    }
+
+    .container{
+        width:100%;
+        margin:0;
+        box-shadow:none;
+    }
+
+    @page{
+        size:A4;
+        margin:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Loading Overlay -->
+<div id="loader-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading Data...</div>
+</div>
+
+<div class="control">
+    <input id="search" placeholder="Connection ID" value="EDCMYM-">
+    <button onclick="loadData()">Search</button>
+</div>
+
+<div class="container">
+    <img src="UPAC.jpg">
+    <div id="organization" class="text"></div>
+    <div id="bookno" class="text"></div>
+    <div id="connection" class="text"></div>
+    <div id="latlong" class="text"></div>
+    <div id="union" class="text"></div>
+    <div id="emis" class="text"></div>
+    <div id="upazila" class="text"></div>
+</div>
+
+<script>
+const WEBAPP="https://script.google.com/macros/s/AKfycbw5e6Gc7VC-0ciA9r8YXlGAChghE1sWwHyCnRimXjjqOcGixLUevc-pQ-MNUJ4fYn5h8w/exec";
+
+function set(id,val){
+    document.getElementById(id).innerHTML=val||"";
+}
+
+function toggleLoading(show) {
+    const loader = document.getElementById("loader-overlay");
+    if (show) {
+        loader.classList.add("active");
+    } else {
+        loader.classList.remove("active");
+    }
+}
+
+async function loadData(){
+    const id = document.getElementById("search").value.trim();
+
+    if(id == ""){
+        alert("Enter Connection ID");
+        return;
+    }
+
+    toggleLoading(true);
+
+    try{
+        const res = await fetch(WEBAPP + "?id=" + encodeURIComponent(id));
+        const json = await res.json();
+
+        if(!json.success){
+            alert("Record Not Found");
+            return;
+        }
+
+        const d = json.data;
+
+        set("bookno", (d.connection).slice(-4));
+        set("organization", d.organization);
+        set("connection", (d.connection).slice(-4));
+        set("latlong", `${Number(d.latitude || 0).toFixed(6)}    ${Number(d.longitude || 0).toFixed(6)}`);
+        set("union", d.union);
+        set("emis", d.emis);
+        set("upazila", d.upazila);
+
+        // Hide loader right before triggering print dialog
+        toggleLoading(false);
+        window.print();
+
+    } catch(err){
+        console.log(err);
+        alert("Unable to fetch data.");
+    } finally {
+        toggleLoading(false);
+    }
+}
+</script>
+
+</body>
+</html>
