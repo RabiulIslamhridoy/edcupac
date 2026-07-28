@@ -242,7 +242,7 @@ async function loadData(){
         set("bookno", (d.connection).slice(-4));
         set("organization", d.organization);
         set("connection", (d.connection).slice(-4));
-        set("latlong", `${Number(d.latitude || 0).toFixed(6)}    ${Number(d.longitude || 0).toFixed(6)}`);
+        set("latlong", `${Number(d.latitude || "").toFixed(6)}    ${Number(d.longitude || "").toFixed(6)}`);
         set("union", d.union);
         set("emis", d.emis);
         set("upazila", d.upazila);
